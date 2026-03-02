@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Disclaimer & GDPR - Kajan Key Loger{% endblock %}
+
+{% block content %}
+<section class="disclaimer-shell">
+    <header class="disclaimer-head">
+        <p class="dash-kicker">Compliance Required</p>
+        <h1 class="dash-title">Ethical Use Disclaimer</h1>
+        <p class="dash-subtitle">Review and accept these rules before using the dashboard.</p>
+    </header>
+
+    {% if error %}
+    <div class="disclaimer-alert" role="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="disclaimer-grid">
+        <article class="rule-card">
+            <h2>Purpose</h2>
+            <p>This simulator is for cybersecurity training and educational lab use only.</p>
+        </article>
+        <article class="rule-card">
+            <h2>Consent</h2>
+            <p>Use only with explicit permission from every participant and owner of the system.</p>
+        </article>
+        <article class="rule-card">
+            <h2>Legal Scope</h2>
+            <p>Follow GDPR, local privacy laws, and organizational policy at all times.</p>
+        </article>
+        <article class="rule-card">
+            <h2>Prohibited Use</h2>
+            <p>No unauthorized monitoring, spying, credential theft, or malicious deployment.</p>
+        </article>
+    </div>
+
+    <section class="consent-card">
+        <h2>Agreement</h2>
+        <p>You confirm you will use Kajan Key Loger only for legal and ethical security practice.</p>
+        <label class="consent-check">
+            <input type="checkbox" id="disclaimerCheckbox">
+            <span>I understand and agree to these conditions.</span>
+        </label>
+        <button class="btn btn-primary" id="acceptButton" disabled>Accept & Continue</button>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const disclaimerCheckbox = document.getElementById("disclaimerCheckbox");
+const acceptButton = document.getElementById("acceptButton");
+
+disclaimerCheckbox.addEventListener("change", function () {
+    acceptButton.disabled = !this.checked;
+});
+
+acceptButton.addEventListener("click", function () {
+    fetch("/disclaimer", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = "{{ url_for('dashboard') }}";
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Failed to process your acknowledgment. Please try again."
+        });
+    });
+});
+</script>
+{% endblock %}
